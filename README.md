@@ -14,10 +14,11 @@ Shows IMDb, Rotten Tomatoes, TMDB, and Blu-ray.com ratings on Seedpool torrent a
 ## Features
 
 - Shows IMDb ratings and falls back to IMDb directly when needed.
-- Shows Rotten Tomatoes critics' and audience scores side by side, with overall scores for TV series.
+- Shows Rotten Tomatoes critics' and audience scores side by side, with overall scores for TV series. Matches pages by title and year to distinguish releases with the same name.
 - Matches movies on Blu-ray.com by IMDb ID, with a title search as a fallback.
 - Formats Seedpool's existing TMDB score alongside the other rating badges.
-- Caches results locally to reduce repeat requests.
+- Color-codes ratings for quick scanning.
+- Caches ratings locally for up to five days and retries incomplete IMDb or Rotten Tomatoes results on later visits.
 
 ## Screenshots
 
