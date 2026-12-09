@@ -2,6 +2,11 @@
 
 Versions 1.1–1.6 are summarized from the original release notes.
 
+## v1.8
+
+- Renamed the userscript to Seedpool Enhanced Ratings and updated its description.
+- Added the GitHub project homepage to the userscript metadata.
+
 ## v1.7
 
 - Moved the source to GitHub and set up Greasy Fork to sync from it.

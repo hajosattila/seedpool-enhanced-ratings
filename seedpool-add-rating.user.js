@@ -1,13 +1,14 @@
 // ==UserScript==
-// @name         Seedpool add rating
-// @version      1.7
-// @description  Add Ratings to IMDb, RT, TMDB, and Blu-ray.com on Seedpool tracker.
+// @name         Seedpool Enhanced Ratings
+// @version      1.8
+// @description  Displays IMDb, Rotten Tomatoes, TMDB, and Blu-ray.com ratings on Seedpool torrent and request pages.
 // @license      MIT
 // @match        https://seedpool.org/torrents/*
 // @match        https://seedpool.org/requests/*
 // @match        https://seedpool.org/torrents/similar/*
 // @namespace    https://violentmonkey.github.io/
 // @author       Archttila
+// @homepageURL  https://github.com/hajosattila/seedpool-enhanced-ratings
 // @grant        GM_xmlhttpRequest
 // @grant        GM_getValue
 // @grant        GM_setValue
