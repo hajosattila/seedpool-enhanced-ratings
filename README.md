@@ -14,12 +14,12 @@ Shows IMDb, Rotten Tomatoes, TMDB, and Blu-ray.com ratings on Seedpool torrent a
 ## Screenshots
 
 <p>
-  <img src="screenshots/project-hail-mary.png" alt="Seedpool ratings for Project Hail Mary" width="48%">
-  <img src="screenshots/michael.png" alt="Seedpool ratings for Michael" width="48%">
+  <img src="screenshots/project-hail-mary.png" alt="Seedpool ratings for Project Hail Mary" width="414">
+  <img src="screenshots/michael.png" alt="Seedpool ratings for Michael" width="414">
 </p>
 <p>
-  <img src="screenshots/fallout.png" alt="Seedpool ratings for Fallout" width="48%">
-  <img src="screenshots/house-of-the-dragon.png" alt="Seedpool ratings for House of the Dragon" width="48%">
+  <img src="screenshots/fallout.png" alt="Seedpool ratings for Fallout" width="414">
+  <img src="screenshots/house-of-the-dragon.png" alt="Seedpool ratings for House of the Dragon" width="414">
 </p>
 
 [MIT License](LICENSE)
