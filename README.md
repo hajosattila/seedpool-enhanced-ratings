@@ -1,4 +1,4 @@
-# Seedpool Add Rating
+# Seedpool Enhanced Ratings
 
 Shows IMDb, Rotten Tomatoes, TMDB, and Blu-ray.com ratings on Seedpool torrent and request pages.
 
@@ -11,6 +11,14 @@ Shows IMDb, Rotten Tomatoes, TMDB, and Blu-ray.com ratings on Seedpool torrent a
 3. Open or reload a torrent or request page on Seedpool.
 4. On that page, open the userscript manager menu and choose **Set OMDb API key**. Enter your own [OMDb API key](https://www.omdbapi.com/apikey.aspx) to enable title matching for Rotten Tomatoes and Blu-ray.com. The page reloads when you save the key.
 
+## Features
+
+- Shows IMDb ratings and falls back to IMDb directly when needed.
+- Shows Rotten Tomatoes critics' and audience scores side by side, with overall scores for TV series.
+- Matches movies on Blu-ray.com by IMDb ID, with a title search as a fallback.
+- Formats Seedpool's existing TMDB score alongside the other rating badges.
+- Caches results locally to reduce repeat requests.
+
 ## Screenshots
 
 <p>
@@ -22,4 +30,4 @@ Shows IMDb, Rotten Tomatoes, TMDB, and Blu-ray.com ratings on Seedpool torrent a
   <img src="screenshots/house-of-the-dragon.png" alt="Seedpool ratings for House of the Dragon" width="414">
 </p>
 
-[MIT License](LICENSE)
+[Changelog](CHANGELOG.md) · [MIT License](LICENSE)
