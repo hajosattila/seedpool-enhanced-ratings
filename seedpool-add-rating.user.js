@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Seedpool Enhanced Ratings
 // @version      1.8
-// @description  Displays IMDb, Rotten Tomatoes, TMDB, and Blu-ray.com ratings on Seedpool torrent and request pages.
+// @description  Displays IMDb, Rotten Tomatoes, TMDB, and Blu-ray.com ratings on Seedpool.
 // @license      MIT
 // @match        https://seedpool.org/torrents/*
 // @match        https://seedpool.org/requests/*
