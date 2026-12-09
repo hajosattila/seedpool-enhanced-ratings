@@ -39,3 +39,7 @@ Versions 1.1–1.6 are summarized from the original release notes.
 
 - Improved Rotten Tomatoes matching for titles shared by multiple releases by checking year-specific URLs before the plain title URL.
 - Invalidated cached URLs so existing installs would pick up corrected links.
+
+## v1.0
+
+- Initial release.
