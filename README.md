@@ -30,4 +30,9 @@ Shows IMDb, Rotten Tomatoes, TMDB, and Blu-ray.com ratings on Seedpool torrent a
   <img src="screenshots/house-of-the-dragon.png" alt="Seedpool ratings for House of the Dragon" width="414">
 </p>
 
+<p>
+  <img src="screenshots/disclosure-day.png" alt="Seedpool ratings for Disclosure Day" width="414">
+  <img src="screenshots/dark-matter.png" alt="Seedpool ratings for Dark Matter" width="414">
+</p>
+
 [Changelog](CHANGELOG.md) · [MIT License](LICENSE)
