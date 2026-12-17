@@ -2,6 +2,13 @@
 
 Versions 1.1–1.6 are summarized from the original release notes.
 
+## v1.9
+
+- Validate Rotten Tomatoes and Blu-ray.com destinations before updating rating links.
+- Request ratings without cookies where the userscript manager supports anonymous requests.
+- Fall back to a direct IMDb lookup when OMDb fails and cached IMDb data is unavailable.
+- Enforce cache expiration across repeat visits and continue fetching when browser storage is unavailable.
+
 ## v1.8
 
 - Renamed the userscript to Seedpool Enhanced Ratings and updated its description.

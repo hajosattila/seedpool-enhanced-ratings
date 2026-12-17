@@ -2,9 +2,9 @@
 
 ## Current Baseline
 
-- Seedpool Enhanced Ratings is a standalone userscript that adds and formats rating badges on Seedpool torrent and request pages. The `main` branch carries version **1.8** and is the only published branch.
+- Seedpool Enhanced Ratings is a standalone userscript that adds and formats rating badges on Seedpool torrent and request pages. The `main` branch carries version **1.9** and is the only published branch.
 - `seedpool-add-rating.user.js` contains the userscript metadata, external lookups, cache, settings menu, and DOM rendering. The historical filename and namespace are retained for installation and update continuity.
-- `README.md` is the installation guide and Greasy Fork additional-info source. It includes six owner-supplied screenshots in two columns at 414 px each. `CHANGELOG.md` records versions 1.0 through 1.8. `LICENSE` is MIT.
+- `README.md` is the installation guide and Greasy Fork additional-info source. It includes six owner-supplied screenshots in two columns at 414 px each. `CHANGELOG.md` records versions 1.0 through 1.9. `LICENSE` is MIT.
 - The [Greasy Fork listing](https://greasyfork.org/scripts/595485) imports both files from the raw URLs on GitHub `main`. The owner reported a successful manual sync, then restored Automatic mode.
 
 ## Implemented
@@ -21,4 +21,4 @@
 
 ## Pending Work
 
-- No approved feature work or pending test-branch release is recorded. For the next runtime change, use the existing install path to validate a film and a TV series on Seedpool and report any untested cases.
+- Targeted v1.9 simulations cover provider URL validation, OMDb error fallback, cache expiration, and unavailable storage. Live film and series checks in the supported userscript managers remain pending.

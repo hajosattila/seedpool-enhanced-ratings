@@ -1,6 +1,6 @@
 // ==UserScript==
 // @name         Seedpool Enhanced Ratings
-// @version      1.8
+// @version      1.9
 // @description  Displays IMDb, Rotten Tomatoes, TMDB, and Blu-ray.com ratings on Seedpool.
 // @license      MIT
 // @match        https://seedpool.org/torrents/*
@@ -40,35 +40,39 @@
 
     const Cache = {
         get: (key) => {
-            const data = localStorage.getItem(key);
-            if (!data) return null;
-
             try {
-                const parsed = JSON.parse(data);
-
-                if (
-                    Date.now() - parsed.timestamp >
-                    CONFIG.cacheHours * 3600000
-                ) {
-                    localStorage.removeItem(key);
+                const entry = JSON.parse(localStorage.getItem(key));
+                if (!entry || !Number.isFinite(entry.timestamp) ||
+                    entry.timestamp > Date.now() ||
+                    Date.now() - entry.timestamp >= CONFIG.cacheHours * 3600000) {
+                    if (entry) localStorage.removeItem(key);
                     return null;
                 }
-
-                return parsed.value;
-            } catch (e) {
+                return entry;
+            } catch (_) {
                 return null;
             }
         },
-
-        set: (key, value) => {
-            localStorage.setItem(
-                key,
-                JSON.stringify({
-                    value,
-                    timestamp: Date.now()
-                })
-            );
+        set: (key, value, timestamp = Date.now()) => {
+            try {
+                localStorage.setItem(key, JSON.stringify({ value, timestamp }));
+            } catch (_) {
+                // Storage can be disabled or full. Ratings still work without it.
+            }
         }
+    };
+
+    const rtHosts = ["rottentomatoes.com", "www.rottentomatoes.com"];
+    const bluRayHosts = ["blu-ray.com", "www.blu-ray.com"];
+
+    const providerUrl = (value, hosts) => {
+        if (typeof value !== "string") return null;
+        try {
+            const url = new URL(value);
+            if (url.protocol === "https:" && hosts.includes(url.hostname) &&
+                !url.port && !url.username && !url.password) return url;
+        } catch (_) { /* Ignore malformed URLs. */ }
+        return null;
     };
 
     const log = (...args) => {
@@ -248,7 +252,7 @@
 
     const gmGet = (url) => new Promise((resolve, reject) => {
         GM_xmlhttpRequest({
-            method: "GET", url, timeout: 12000,
+            method: "GET", url, timeout: 12000, anonymous: true,
             onload: resolve, onerror: reject,
             ontimeout: () => reject(new Error("timeout"))
         });
@@ -438,10 +442,11 @@
             try {
                 const res = await gmGet(url);
                 if (res.status !== 200) return null;
-                const finalUrl = res.finalUrl || url;
-                if (!["www.rottentomatoes.com", "rottentomatoes.com"].includes(new URL(finalUrl).hostname)) return null;
+                const destination = providerUrl(res.finalUrl || url, rtHosts);
+                if (!destination) return null;
+                const finalUrl = destination.href;
                 // TV scores must come from the series landing page, not /s01 or an episode.
-                if (isTV && !/^\/tv\/[^/]+\/?$/.test(new URL(finalUrl).pathname)) return null;
+                if (isTV && !/^\/tv\/[^/]+\/?$/.test(destination.pathname)) return null;
                 const entry = extractRTMetadata(res.responseText, finalUrl, isTV);
                 if (isTV ? !matchesRTSeries(entry, title, year, writer)
                          : !matchesRTMovie(entry, title, year, director)) return null;
@@ -487,7 +492,8 @@
         if (!els.rt || !data) return;
         const link = els.rt.tagName === "A" ? els.rt : els.rt.querySelector("a");
         // The verified URL is useful even when the movie has no scores yet.
-        if (link && data.rtUrl) link.href = data.rtUrl;
+        const destination = providerUrl(data.rtUrl, rtHosts);
+        if (link && destination) link.href = destination.href;
         if (data.rt) renderRating(els.rt, data.rt, 100);
     };
 
@@ -609,14 +615,14 @@
     const handleBluRay = async (imdbId, title) => {
         if (!title) return;
         const cacheKey = `u3d_bluray_v3_${imdbId}`;
-        const cached = Cache.get(cacheKey);
+        const cached = Cache.get(cacheKey)?.value;
         const idUrl = buildBluRaySearchUrl(imdbId);
         const show = (result) => {
             if (!result?.rating) return;
             const element = getOrCreateBluRayElement();
             if (!element) return;
             const link = element.tagName === "A" ? element : element.querySelector("a");
-            if (link) link.href = result.url || idUrl;
+            if (link) link.href = providerUrl(result.url, bluRayHosts)?.href || idUrl;
             renderRating(element, result.rating, 10);
         };
         if (cached) { show(cached); return; }
@@ -631,7 +637,9 @@
                     if (res.status !== 200) { log("Blu-ray.com HTTP:", res.status, url); continue; }
                     const rating = parseBluRayRating(res.responseText, title);
                     if (!rating) continue;
-                    const result = {rating, url: res.finalUrl || url};
+                    const destination = providerUrl(res.finalUrl || url, bluRayHosts);
+                    if (!destination) continue;
+                    const result = { rating, url: destination.href };
                     Cache.set(cacheKey, result);
                     show(result);
                     return;
@@ -643,7 +651,9 @@
     const handleOMDB = async (imdbId, els) => {
         // New cache namespace: older versions may contain wrong RT matches.
         const cacheKey = `u3d_omdb_v15_${imdbId}`;
-        let data = Cache.get(cacheKey);
+        const cached = Cache.get(cacheKey);
+        let data = cached?.value;
+        let cacheTimestamp = cached?.timestamp;
         const retryMs = CONFIG.retryIncompleteHours * 3600000;
         const now = Date.now();
 
@@ -657,7 +667,7 @@
                 const res = await gmGet(`https://www.omdbapi.com/?apikey=${encodeURIComponent(omdbKey)}&i=${imdbId}`);
                 if (res.status !== 200) throw new Error(`HTTP ${res.status}`);
                 const json = JSON.parse(res.responseText);
-                if (json.Response === "False") throw new Error(json.Error || "OMDb: no data");
+                if (json.Response !== "True") throw new Error("OMDb returned no usable data");
                 data = {
                     ...data,
                     title: json.Title || data?.title,
@@ -665,21 +675,22 @@
                     type: json.Type || data?.type,
                     director: json.Director || data?.director,
                     writer: json.Writer || data?.writer,
-                    rtFallback: json.Ratings?.find(r => r.Source === "Rotten Tomatoes")?.Value || data?.rtFallback,
+                    rtFallback: (Array.isArray(json.Ratings)
+                        ? json.Ratings.find(r => r?.Source === "Rotten Tomatoes")?.Value
+                        : undefined) || data?.rtFallback,
                     imdbCheckedAt: now
                 };
-                if (json.imdbRating && json.imdbRating !== "N/A") data.imdb = json.imdbRating;
-            } catch (error) {
-                log("OMDb request failed:", error);
-                if (!data) return;
-                data.imdbCheckedAt = now;
+                const rating = Number(json.imdbRating);
+                if (rating >= 1 && rating <= 10) data.imdb = rating.toFixed(1);
+                cacheTimestamp = now;
+            } catch (_) {
+                log("OMDb request failed");
+                if (data) data.imdbCheckedAt = now;
             }
         }
         if (!data) {
-            if (!omdbKey) {
-                const rating = await fetchIMDbDirectRating(imdbId);
-                if (rating) renderRating(els.imdb, rating, 10);
-            }
+            const rating = await fetchIMDbDirectRating(imdbId);
+            if (rating) renderRating(els.imdb, rating, 10);
             return;
         }
 
@@ -689,13 +700,13 @@
         }
         if (data.imdb) renderRating(els.imdb, data.imdb, 10);
         applyRT(els, data);
-        Cache.set(cacheKey, data);
+        Cache.set(cacheKey, data, cacheTimestamp);
 
         if (data.type === "movie" && data.title) handleBluRay(imdbId, data.title);
         if (!els.rt || !data.title) return;
 
         // Retry partial / scoreless RT pages according to retryIncompleteHours.
-        if (data.rtComplete && data.rtUrl) return;
+        if (data.rtComplete && providerUrl(data.rtUrl, rtHosts)) return;
         if (data.rtCheckedAt && Date.now() - data.rtCheckedAt < retryMs) return;
 
         const result = await resolveRT(data.title, data.year, data.type === "series", data.director, data.writer);
@@ -712,7 +723,7 @@
             data.rt = data.rtFallback;
         }
         applyRT(els, data);
-        Cache.set(cacheKey, data);
+        Cache.set(cacheKey, data, cacheTimestamp);
     };
 
     const init = () => {
