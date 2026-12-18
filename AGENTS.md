@@ -1,4 +1,4 @@
-<!-- AI workflow template: 1.1.0 -->
+<!-- AI workflow template: 1.1.1 -->
 
 # Development Instructions
 
@@ -38,6 +38,7 @@
 
 ## Testing and Release Workflow
 
+- Before pushing a build for user testing through an existing version-based update mechanism, increment its version according to project conventions so installed copies detect the update. Documentation-only changes must not bump application versions; this does not authorize a stable release.
 - For projects with an established testing and main branch workflow, implement, validate, commit, and push development changes to testing first. If the active branch is not the designated development branch, report this and request permission before switching.
 - After pushing to testing, report the commit, validation results, any unverified behavior, and the simplest existing way for the user to test the change. Stop and wait for release approval.
 - Do not publish to main, deploy to production, or create a stable release without explicit approval for the completed change. A development request alone is not release approval.
